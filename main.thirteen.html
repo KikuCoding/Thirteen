@@ -1,0 +1,2186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tiến Lên Miền Nam — Grand Tabletop Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --felt-center: #165e3f;
+      --felt-mid: #0e402a;
+      --felt-edge: #072417;
+      --rail-dark: #2a1810;
+      --rail-mid: #432818;
+      --brass-gold: #c9a24b;
+      --card-w: 76px;
+      --card-h: 110px;
+    }
+
+    @media (min-width: 640px) {
+      :root {
+        --card-w: 88px;
+        --card-h: 126px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      :root {
+        --card-w: 98px;
+        --card-h: 140px;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--rail-dark);
+      color: #f8fafc;
+      overflow: hidden;
+      height: 100dvh;
+      width: 100vw;
+    }
+
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+
+    /* Luxury Carved Walnut Outer Frame & Matte Emerald Baize Felt */
+    .table-rail-outer {
+      height: 100%;
+      width: 100%;
+      padding: 6px;
+      background: linear-gradient(145deg, #4f301e 0%, #2b1810 40%, #1d100a 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 224, 166, 0.22);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      .table-rail-outer {
+        padding: 10px;
+      }
+    }
+
+    .felt-surface {
+      flex: 1;
+      border-radius: 18px;
+      border: 2px solid rgba(201, 162, 75, 0.45);
+      box-shadow:
+        inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+        inset 0 12px 48px rgba(0, 0, 0, 0.45),
+        0 2px 10px rgba(0, 0, 0, 0.6);
+      background:
+        radial-gradient(ellipse 68% 58% at 50% 44%, rgba(245, 224, 175, 0.08) 0%, transparent 65%),
+        radial-gradient(circle at 50% 45%, var(--felt-center) 0%, var(--felt-mid) 58%, var(--felt-edge) 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    @media (min-width: 768px) {
+      .felt-surface {
+        border-radius: 26px;
+      }
+    }
+
+    /* Subtle Linen Baize Grain Overlay via SVG data URI (no external file) */
+    .felt-texture {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.14;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+
+    /* Brass Fillet Inner Pinstripe */
+    .brass-fillet {
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(201, 162, 75, 0.18);
+      border-radius: 14px;
+      pointer-events: none;
+    }
+
+    @media (min-width: 768px) {
+      .brass-fillet {
+        inset: 14px;
+        border-radius: 20px;
+      }
+    }
+
+    /* Museum-Grade Linen-Stock Playing Card */
+    .playing-card {
+      width: var(--card-w);
+      height: var(--card-h);
+      background: #fcfbf7;
+      border-radius: 10px;
+      border: 1px solid #d4cfc3;
+      box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.35),
+        0 6px 14px rgba(0, 0, 0, 0.32);
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.2s cubic-bezier(0.22, 1.35, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      will-change: transform;
+    }
+
+    .playing-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.25;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M0 32h64M32 0v64' stroke='%239c9382' stroke-width='0.35' opacity='0.35'/%3E%3C/svg%3E");
+    }
+
+    /* Glossy diagonal sheen sweep on hover/selection */
+    .playing-card::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%);
+      transform: translateX(-110%);
+      pointer-events: none;
+      transition: transform 0.45s ease;
+    }
+
+    .playing-card.hand-card:hover::after,
+    .playing-card.hand-card.selected::after {
+      transform: translateX(110%);
+    }
+
+    .playing-card.suit-black {
+      color: #151821;
+    }
+
+    .playing-card.suit-red {
+      color: #c41e3a;
+    }
+
+    .playing-card.is-high-card {
+      border-color: #c9a24b;
+    }
+
+    .playing-card.is-two {
+      background: linear-gradient(180deg, #fcfbf7 0%, #fff8e1 100%);
+      border-color: #d4a638;
+    }
+
+    .playing-card.hand-card:hover {
+      transform: translateY(-11px);
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.3),
+        0 14px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    .playing-card.hand-card.selected {
+      transform: translateY(-22px);
+      border: 2px solid #10b981;
+      box-shadow:
+        0 6px 12px rgba(0, 0, 0, 0.36),
+        0 16px 28px rgba(0, 0, 0, 0.44),
+        0 0 0 3px rgba(16, 185, 129, 0.35);
+    }
+
+    .playing-card.hand-card.hinted:not(.selected) {
+      border: 2px solid #38bdf8;
+      box-shadow:
+        0 6px 14px rgba(56, 189, 248, 0.45),
+        0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    /* 3D Card Flip Wrapper for Modal Reveal & Deal */
+    .card-flip-3d {
+      perspective: 700px;
+    }
+
+    .card-flip-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    .card-flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 10px;
+    }
+
+    .card-flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Subtle Trick Area Landing Bounce (localized strictly to trick container) */
+    @keyframes trickWellSlam {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(2px) scale(0.992); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    .trick-slam-bounce {
+      animation: trickWellSlam 0.22s ease-out;
+    }
+
+    /* Felt Impact Ripple Ring under heavy plays */
+    @keyframes feltRippleExpand {
+      0% { transform: scale(0.4); opacity: 0.7; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+
+    .felt-ripple {
+      position: absolute;
+      width: 180px;
+      height: 110px;
+      border-radius: 50%;
+      border: 2px solid rgba(201, 162, 75, 0.65);
+      pointer-events: none;
+      animation: feltRippleExpand 0.55s ease-out forwards;
+    }
+
+    /* Straight Sequence Ribbon Sweep */
+    @keyframes ribbonSweep {
+      0% { transform: scaleX(0); opacity: 0; }
+      30% { transform: scaleX(1); opacity: 0.9; }
+      100% { transform: scaleX(1); opacity: 0; }
+    }
+
+    .sequence-ribbon {
+      position: absolute;
+      bottom: 8px;
+      left: 10%;
+      right: 10%;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #e8c66d, #fff2c2, #e8c66d, transparent);
+      transform-origin: left center;
+      pointer-events: none;
+      animation: ribbonSweep 0.7s ease-out forwards;
+    }
+
+    /* Riffle Shuffle Visual Deck */
+    @keyframes riffleLeft {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      30% { transform: translateX(-26px) rotate(-9deg); }
+      65% { transform: translateX(-18px) rotate(-4deg); }
+    }
+
+    @keyframes riffleRight {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      30% { transform: translateX(26px) rotate(9deg); }
+      65% { transform: translateX(18px) rotate(4deg); }
+    }
+
+    .riffle-half-l { animation: riffleLeft 0.42s ease-in-out 2; }
+    .riffle-half-r { animation: riffleRight 0.42s ease-in-out 2; }
+
+    /* Center Diagonal Chặt Slash (STRICTLY inside center trick zone) */
+    @keyframes chatSlashDraw {
+      0% { stroke-dashoffset: 380; opacity: 0; }
+      20% { opacity: 1; }
+      65% { stroke-dashoffset: 0; opacity: 1; }
+      100% { stroke-dashoffset: -120; opacity: 0; }
+    }
+
+    .chat-slash-path {
+      stroke-dasharray: 380;
+      stroke-dashoffset: 380;
+      animation: chatSlashDraw 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+    }
+
+    /* Trick Card Flight */
+    .trick-card {
+      width: calc(var(--card-w) * 0.94);
+      height: calc(var(--card-h) * 0.94);
+      cursor: default;
+      animation: cardPlayFlight 0.34s cubic-bezier(0.18, 0.9, 0.28, 1) backwards;
+    }
+
+    @keyframes cardPlayFlight {
+      0% {
+        opacity: 0;
+        transform: translate3d(var(--fly-x, 0px), var(--fly-y, 44px), 0) scale(0.74) rotate(0deg);
+      }
+      70% {
+        opacity: 1;
+        transform: translate3d(0, -6px, 0) scale(1.03) rotate(var(--fan-deg, 0deg));
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1) rotate(var(--fan-deg, 0deg));
+      }
+    }
+
+    /* Choreographed Trick Gather Sweep */
+    @keyframes trickGatherOut {
+      0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      45% { opacity: 0.95; transform: translate3d(0, -6px, 0) scale(0.88); }
+      100% { opacity: 0; transform: translate3d(140px, -65px, 0) scale(0.45) rotate(14deg); }
+    }
+
+    .trick-clearing {
+      animation: trickGatherOut 0.34s cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
+    }
+
+    /* Opponent Pod & Active Breathing Warm-Gold Rim */
+    .opponent-pod {
+      background: linear-gradient(180deg, rgba(16, 36, 28, 0.88) 0%, rgba(9, 24, 18, 0.92) 100%);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(201, 162, 75, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+    }
+
+    @keyframes warmGoldBreath {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(232, 198, 109, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45); }
+      50% { box-shadow: 0 0 0 4px rgba(232, 198, 109, 0.58), 0 8px 24px rgba(201, 162, 75, 0.25); }
+    }
+
+    .opponent-pod.active-turn {
+      border-color: #e8c66d;
+      animation: warmGoldBreath 2.2s ease-in-out infinite;
+    }
+
+    .opponent-pod.passed-state {
+      opacity: 0.68;
+      filter: grayscale(0.45);
+    }
+
+    /* Animated AI Thought Dots */
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1.1); }
+    }
+    .think-dot {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #f6e095;
+      margin-left: 2px;
+      animation: dotPulse 1.2s infinite ease-in-out;
+    }
+    .think-dot:nth-child(2) { animation-delay: 0.2s; }
+    .think-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    /* Non-Blocking Wax Seal Callout Pill */
+    @keyframes bannerSlideFade {
+      0% { opacity: 0; transform: translateY(8px) scale(0.92); }
+      14% { opacity: 1; transform: translateY(0) scale(1); }
+      84% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-8px) scale(0.96); }
+    }
+
+    .callout-pill-anim {
+      animation: bannerSlideFade 2.2s ease forwards;
+    }
+
+    /* Floating Delta Pill */
+    @keyframes deltaPillFloat {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.88); }
+      15% { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+      82% { opacity: 1; transform: translate(-50%, -20px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -30px) scale(0.96); }
+    }
+
+    .pts-delta-pill {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+      animation: deltaPillFloat 1.95s ease forwards;
+    }
+
+    /* Gentle Invalid Nudge */
+    @keyframes gentleNudge {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      45% { transform: translateX(6px); }
+      68% { transform: translateX(-4px); }
+      88% { transform: translateX(4px); }
+    }
+    .nudge-invalid { animation: gentleNudge 0.32s ease-in-out; }
+
+    /* Respect reduced-motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.5); }
+    ::-webkit-scrollbar-thumb { background: rgba(201, 162, 75, 0.35); border-radius: 9999px; }
+  </style>
+</head>
+<body>
+  <div class="table-rail-outer">
+    <div class="felt-surface">
+      <!-- Procedural Felt Texture & Brass Inner Pinstripe -->
+      <div class="felt-texture"></div>
+      <div class="brass-fillet"></div>
+
+      <!-- Faint Recessed Gold-Line Lotus / Compass Medallion Watermark behind Trick Area -->
+      <svg class="pointer-events-none absolute left-1/2 top-[44%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] sm:w-[390px] sm:h-[390px] opacity-[0.075]" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+        <circle cx="100" cy="100" r="94" stroke="#e8c66d" stroke-width="1"/>
+        <circle cx="100" cy="100" r="84" stroke="#e8c66d" stroke-width="0.6" stroke-dasharray="4 4"/>
+        <circle cx="100" cy="100" r="56" stroke="#e8c66d" stroke-width="0.8"/>
+        <circle cx="100" cy="100" r="18" stroke="#e8c66d" stroke-width="1"/>
+        <!-- 8-petal Vietnamese Lotus Star -->
+        <g stroke="#e8c66d" stroke-width="0.9">
+          <path d="M100 18 C112 46 112 68 100 82 C88 68 88 46 100 18Z"/>
+          <path d="M100 182 C112 154 112 132 100 118 C88 132 88 154 100 182Z"/>
+          <path d="M18 100 C46 88 68 88 82 100 C68 112 46 112 18 100Z"/>
+          <path d="M182 100 C154 88 132 88 118 100 C132 112 154 112 182 100Z"/>
+          <path d="M42 42 C68 50 78 62 87 87 C62 78 50 68 42 42Z"/>
+          <path d="M158 42 C132 50 122 62 113 87 C138 78 150 68 158 42Z"/>
+          <path d="M42 158 C68 150 78 138 87 113 C62 122 50 132 42 158Z"/>
+          <path d="M158 158 C132 150 122 138 113 113 C138 122 150 132 158 158Z"/>
+        </g>
+      </svg>
+
+      <!-- Lightweight Canvas FX Layer (Ambient Dust Motes, Chặt Gold Sparks, Victory Confetti) -->
+      <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
+
+      <!-- Dedicated Flying Layer for Animated Deal Cards & Casino Chips -->
+      <div id="flying-layer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
+
+      <!-- 1. TOP HUD BAR -->
+      <header class="relative z-30 flex items-center justify-between gap-2 px-3 sm:px-5 py-2 bg-black/35 border-b border-amber-200/15 backdrop-blur-md">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-300 to-amber-600 text-slate-950 font-display font-black text-sm flex items-center justify-center shrink-0 shadow border border-amber-200/70">
+            13
+          </div>
+          <div class="truncate">
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-xs sm:text-sm tracking-wide text-amber-50 truncate">Tiến Lên Miền Nam</span>
+              <span id="round-target-badge" class="hidden md:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 border border-amber-300/30 text-amber-100">
+                Round 1/5 • Goal: 1,500 PTS
+              </span>
+              <span id="streak-badge" class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/50 text-amber-200">
+                🔥 0 Streak
+              </span>
+            </div>
+            <div id="round-target-mobile" class="md:hidden text-[10px] text-amber-100/85 font-medium">
+              Round 1/5 • Goal: 1,500 PTS
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Compact 4-Player Live Score Pills with Chip Icons -->
+        <div class="hidden sm:flex items-center gap-1.5 bg-black/40 px-2 py-1 rounded-xl border border-amber-200/15">
+          <div id="hud-pill-0" class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-xs">
+            <span class="font-bold text-emerald-200">You</span>
+            <span id="hud-score-0" class="font-extrabold text-white tabular-nums">500</span>
+          </div>
+          <div id="hud-pill-1" class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-white/5 text-xs">
+            <span class="font-semibold text-slate-300">Minh</span>
+            <span id="hud-score-1" class="font-bold text-amber-200 tabular-nums">500</span>
+          </div>
+          <div id="hud-pill-2" class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-white/5 text-xs">
+            <span class="font-semibold text-slate-300">Linh</span>
+            <span id="hud-score-2" class="font-bold text-amber-200 tabular-nums">500</span>
+          </div>
+          <div id="hud-pill-3" class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-white/5 text-xs">
+            <span class="font-semibold text-slate-300">Tuấn</span>
+            <span id="hud-score-3" class="font-bold text-amber-200 tabular-nums">500</span>
+          </div>
+        </div>
+
+        <!-- Right: Sound, Speed (1x/1.5x/2x), Rules, New Match -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-sound" title="Toggle Sound" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 text-xs font-semibold transition flex items-center gap-1">
+            <svg id="icon-sound-on" class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+            </svg>
+            <svg id="icon-sound-off" class="w-4 h-4 hidden text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+            </svg>
+          </button>
+          <button id="btn-speed" title="Toggle Game Speed" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-amber-100 text-xs font-bold tabular-nums transition">
+            1x
+          </button>
+          <button id="btn-rules" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-slate-100 text-xs font-semibold transition">
+            Rules
+          </button>
+          <button id="btn-new-game" class="px-2.5 py-1.5 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 border border-emerald-300/40 text-white text-xs font-bold transition">
+            New Match
+          </button>
+        </div>
+      </header>
+
+      <!-- 2. MAIN PLAYABLE TABLETOP -->
+      <main class="relative flex-1 flex flex-col justify-between px-3 sm:px-6 py-2 overflow-hidden">
+
+        <!-- NORTH OPPONENT POD (Linh) -->
+        <div class="flex justify-center items-center z-20">
+          <div id="pod-2" class="opponent-pod rounded-2xl px-3.5 py-1.5 flex items-center gap-3">
+            <div id="avatar-2" class="w-11 h-11 rounded-full shrink-0 overflow-hidden shadow-md"></div>
+            <div class="flex flex-col">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-xs sm:text-sm text-amber-50">Linh</span>
+                <span class="flex items-center gap-1 text-xs font-extrabold text-amber-300 tabular-nums">
+                  <span class="inline-block w-3.5 h-3.5 chip-icon-slot"></span>
+                  <span id="pod-pts-2">500</span>
+                </span>
+                <span id="think-2" class="hidden text-[10px] font-semibold text-amber-200"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span></span>
+                <span id="passed-2" class="hidden text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 border border-slate-500/40">
+                  PASSED
+                </span>
+              </div>
+              <div class="flex items-center gap-2 mt-1">
+                <span id="count-badge-2" class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-white/10 text-emerald-200 tabular-nums">
+                  13 cards
+                </span>
+                <div id="mini-backs-2" class="flex -space-x-2.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MIDDLE ROW: WEST (Minh) + GENEROUS CENTER TRICK ZONE + EAST (Tuấn) -->
+        <div class="flex-1 flex items-center justify-between gap-2 sm:gap-4 my-1 min-h-0">
+
+          <!-- WEST OPPONENT POD (Minh) -->
+          <div class="z-20 shrink-0">
+            <div id="pod-1" class="opponent-pod rounded-2xl px-2.5 sm:px-3 py-2 flex flex-col items-center text-center w-24 sm:w-32">
+              <div id="avatar-1" class="w-11 h-11 rounded-full overflow-hidden shadow-md mb-1"></div>
+              <div class="flex items-center gap-1">
+                <span class="font-bold text-xs sm:text-sm text-amber-50">Minh</span>
+                <span id="think-1" class="hidden"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span></span>
+              </div>
+              <span class="flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-amber-300 tabular-nums mt-0.5">
+                <span class="inline-block w-3.5 h-3.5 chip-icon-slot"></span>
+                <span id="pod-pts-1">500</span>
+              </span>
+              <span id="count-badge-1" class="mt-1.5 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-white/10 text-emerald-200 tabular-nums">
+                13 cards
+              </span>
+              <div id="mini-backs-1" class="hidden sm:flex -space-x-2.5 mt-1.5"></div>
+              <span id="passed-1" class="hidden mt-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-700 text-slate-300 border border-slate-500/40">
+                PASSED
+              </span>
+            </div>
+          </div>
+
+          <!-- GENEROUS UNOBSTRUCTED CENTER TRICK ZONE -->
+          <div id="center-trick-zone" class="relative flex-1 h-full flex flex-col items-center justify-center px-2 min-w-0">
+
+            <!-- Non-Blocking Wax Seal Callout Banner (Strictly ABOVE trick cards) -->
+            <div class="h-9 mb-1 flex items-center justify-center">
+              <div id="center-callout-pill" class="hidden items-center gap-1.5 px-4 py-1 rounded-full font-extrabold text-xs sm:text-sm shadow-lg tracking-tight">
+              </div>
+            </div>
+
+            <!-- Non-Blocking Status Label Above Cards -->
+            <div id="table-status-label" class="mb-2.5 px-3.5 py-1 rounded-full bg-black/45 border border-amber-200/20 text-xs sm:text-sm font-semibold text-amber-50 text-center max-w-full truncate">
+              Preparing deck...
+            </div>
+
+            <!-- Center Card Fan & Localized Slash / Ripple Stage -->
+            <div id="trick-cards-stage" class="relative flex items-center justify-center min-h-[126px] sm:min-h-[146px] w-full">
+              <div class="px-6 py-7 rounded-2xl border border-dashed border-amber-200/20 text-emerald-100/55 text-xs sm:text-sm font-medium">
+                Free Lead — Play Any Valid Combo
+              </div>
+            </div>
+          </div>
+
+          <!-- EAST OPPONENT POD (Tuấn) -->
+          <div class="z-20 shrink-0">
+            <div id="pod-3" class="opponent-pod rounded-2xl px-2.5 sm:px-3 py-2 flex flex-col items-center text-center w-24 sm:w-32">
+              <div id="avatar-3" class="w-11 h-11 rounded-full overflow-hidden shadow-md mb-1"></div>
+              <div class="flex items-center gap-1">
+                <span class="font-bold text-xs sm:text-sm text-amber-50">Tuấn</span>
+                <span id="think-3" class="hidden"><span class="think-dot"></span><span class="think-dot"></span><span class="think-dot"></span></span>
+              </div>
+              <span class="flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-amber-300 tabular-nums mt-0.5">
+                <span class="inline-block w-3.5 h-3.5 chip-icon-slot"></span>
+                <span id="pod-pts-3">500</span>
+              </span>
+              <span id="count-badge-3" class="mt-1.5 text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-white/10 text-emerald-200 tabular-nums">
+                13 cards
+              </span>
+              <div id="mini-backs-3" class="hidden sm:flex -space-x-2.5 mt-1.5"></div>
+              <span id="passed-3" class="hidden mt-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded bg-slate-700 text-slate-300 border border-slate-500/40">
+                PASSED
+              </span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 3. BOTTOM PLAYER ZONE -->
+        <div class="relative z-30 flex flex-col items-center pb-1 sm:pb-2">
+
+          <!-- Live Selection Readout & Player Pod -->
+          <div class="mb-2 flex flex-wrap items-center justify-center gap-2 min-h-[30px]">
+            <div id="pod-0" class="opponent-pod rounded-full px-2.5 py-1 flex items-center gap-2">
+              <div id="avatar-0" class="w-6 h-6 rounded-full overflow-hidden shrink-0"></div>
+              <span class="text-xs font-bold text-white">You</span>
+              <span class="flex items-center gap-1 text-xs font-extrabold text-amber-300 tabular-nums">
+                <span class="inline-block w-3.5 h-3.5 chip-icon-slot"></span>
+                <span id="pod-pts-0">500</span>
+              </span>
+              <span id="passed-0" class="hidden text-[10px] font-extrabold uppercase px-1.5 py-0.2 rounded bg-slate-700 text-slate-300">
+                PASSED
+              </span>
+            </div>
+
+            <div id="selection-readout-pill" class="px-3.5 py-1 rounded-full bg-black/45 border border-white/15 text-xs sm:text-sm font-semibold text-slate-200 transition-colors">
+              Select cards to play
+            </div>
+          </div>
+
+          <!-- High-Contrast Ergonomic Action Bar -->
+          <div id="action-bar" class="flex flex-wrap items-center justify-center gap-2 mb-2.5 px-2">
+            <button id="btn-play" disabled class="px-5 py-2 rounded-xl font-extrabold text-xs sm:text-sm bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 shadow-md border border-emerald-200/50 disabled:from-slate-700/70 disabled:to-slate-800/70 disabled:text-slate-400 disabled:border-white/10 disabled:cursor-not-allowed active:scale-95 transition">
+              Play Hand
+            </button>
+            <button id="btn-pass" disabled class="px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-700/90 hover:bg-slate-600 text-amber-200 border border-amber-400/35 shadow disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition">
+              Pass
+            </button>
+            <button id="btn-hint" disabled class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-sky-600/90 hover:bg-sky-500 text-white border border-sky-300/30 shadow disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition">
+              Hint
+            </button>
+            <button id="btn-clear" disabled class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/15 shadow disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition">
+              Clear
+            </button>
+            <button id="btn-sort" class="px-3.5 py-2 rounded-xl font-bold text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-300/30 shadow active:scale-95 transition">
+              Sort: Rank
+            </button>
+          </div>
+
+          <!-- Responsive Player Hand Container (FLIP-animated reflow) -->
+          <div id="player-hand-wrapper" class="w-full max-w-5xl px-2 flex justify-center items-end h-[126px] sm:h-[144px] lg:h-[158px]">
+            <div id="player-hand" class="flex items-end justify-center relative touch-none"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ROUND SUMMARY & CHAMPION PODIUM MODAL -->
+  <div id="round-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-300/30 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="text-center">
+        <div id="modal-trophy-slot" class="w-16 h-16 mx-auto mb-2 flex items-center justify-center"></div>
+        <h2 id="modal-title" class="font-display font-extrabold text-xl sm:text-2xl text-amber-50">
+          Round Summary
+        </h2>
+        <p id="modal-subtitle" class="text-slate-300 text-xs sm:text-sm mt-1">
+          Itemized points settlement & match standings
+        </p>
+      </div>
+
+      <!-- Champion Podium Banner -->
+      <div id="champion-banner" class="hidden mt-4 p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-amber-400/25 to-amber-500/20 border border-amber-300/50 text-center">
+        <div class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300">Match Champion</div>
+        <div id="champion-winner-text" class="font-display font-black text-lg sm:text-xl text-white mt-0.5">
+          You — 1,520 PTS
+        </div>
+      </div>
+
+      <!-- Itemized Breakdown Rows with 3D Card-Flip Reveals -->
+      <div id="modal-breakdown-list" class="mt-4 space-y-2.5 text-xs"></div>
+
+      <div class="mt-6 flex items-center justify-center gap-3">
+        <button id="btn-modal-reset" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm border border-white/15 transition">
+          New Match
+        </button>
+        <button id="btn-modal-next" class="px-6 py-2.5 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition">
+          Next Round →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RULES & SCORING MODAL -->
+  <div id="rules-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-300/25 rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10">
+        <h2 class="font-display font-bold text-base sm:text-lg text-amber-100">
+          Tiến Lên Miền Nam — Rules & Scoring
+        </h2>
+        <button id="btn-close-rules" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white font-bold">
+          ✕
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-200 leading-relaxed">
+        <div>
+          <h3 class="text-amber-300 font-bold uppercase tracking-wider text-xs mb-1">1. Card Hierarchy & Opening Lead</h3>
+          <p class="font-mono bg-black/40 px-3 py-1.5 rounded-lg text-amber-200 mb-1.5">
+            3 &lt; 4 &lt; 5 &lt; 6 &lt; 7 &lt; 8 &lt; 9 &lt; 10 &lt; J &lt; Q &lt; K &lt; A &lt; 2 &nbsp;|&nbsp; ♠ &lt; ♣ &lt; ♦ &lt; ♥
+          </p>
+          <p>In <strong>Round 1</strong>, whoever holds <strong>3♠</strong> (marked with a gold star) leads first and must include <strong>3♠</strong>. In later rounds, the previous winner leads freely. Passing locks you out until everyone else passes.</p>
+        </div>
+        <div>
+          <h3 class="text-amber-300 font-bold uppercase tracking-wider text-xs mb-1">2. Valid Combinations & Bombs (Chặt)</h3>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Standard:</strong> Single, Pair, Triple, Sequence (3+ consecutive ranks, no <code>2</code>).</li>
+            <li><strong>3 Consecutive Pairs (3 Đôi Thông):</strong> Beats a single <code>2</code> or smaller 3 Consecutive Pairs.</li>
+            <li><strong>Four of a Kind (Tứ Quý):</strong> Beats a single <code>2</code>, Pair of <code>2</code>s, 3 Consecutive Pairs, or smaller Four of a Kind.</li>
+            <li><strong>4 Consecutive Pairs (4 Đôi Thông):</strong> Beats a single <code>2</code>, Pair of <code>2</code>s, 3 Consecutive Pairs, Four of a Kind, or smaller 4 Consecutive Pairs.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-amber-300 font-bold uppercase tracking-wider text-xs mb-1">3. Full Points Economy (Goal: 1,500 PTS or 5 Rounds)</h3>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Starting Bankroll:</strong> Every player starts at <strong>500 PTS</strong>.</li>
+            <li><strong>Mid-Round Chặt Transfers:</strong> Black <code>2</code> (<strong>+40 PTS</strong>), Red <code>2</code> (<strong>+80 PTS</strong>), Pair of <code>2</code>s (<strong>+120</strong> both black / <strong>+160</strong> any red), Bomb over-chop <em>Chặt Chồng</em> (<strong>+100 PTS</strong> escalating bonus).</li>
+            <li><strong>End-of-Round Settlement:</strong> <strong>5 PTS</strong> per unplayed card (<strong>2× Cóng</strong> if 0 cards played).</li>
+            <li><strong>Thối Heo / Thối Hàng:</strong> Unplayed Black <code>2</code> (<strong>-30</strong>), Red <code>2</code> (<strong>-60</strong>), 3 Consecutive Pairs (<strong>-60</strong>), Four of a Kind (<strong>-80</strong>), 4 Consecutive Pairs (<strong>-100</strong>).</li>
+            <li><strong>Tới Trắng (Instant Win on Deal):</strong> Four <code>2</code>s, 3–A Dragon Straight, 6 Pairs, or 5 Consecutive Pairs sweeps <strong>+450 PTS</strong> (<strong>+150</strong> from each opponent).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * TIẾN LÊN MIỀN NAM — GRAND TABLETOP EDITION
+     * Modular inline SVG assets, layered Web Audio foley, 60fps FLIP & Bézier FX
+     * ============================================================================
+     */
+
+    const STARTING_POINTS = 500;
+    const TARGET_POINTS = 1500;
+    const MAX_ROUNDS = 5;
+
+    const RANKS = [
+      { value: 0, label: '3', name: '3' },
+      { value: 1, label: '4', name: '4' },
+      { value: 2, label: '5', name: '5' },
+      { value: 3, label: '6', name: '6' },
+      { value: 4, label: '7', name: '7' },
+      { value: 5, label: '8', name: '8' },
+      { value: 6, label: '9', name: '9' },
+      { value: 7, label: '10', name: '10' },
+      { value: 8, label: 'J', name: 'Jack' },
+      { value: 9, label: 'Q', name: 'Queen' },
+      { value: 10, label: 'K', name: 'King' },
+      { value: 11, label: 'A', name: 'Ace' },
+      { value: 12, label: '2', name: '2' }
+    ];
+
+    const SUITS = [
+      { value: 0, symbol: '♠', name: 'Spades', colorClass: 'suit-black', hex: '#151821' },
+      { value: 1, symbol: '♣', name: 'Clubs', colorClass: 'suit-black', hex: '#151821' },
+      { value: 2, symbol: '♦', name: 'Diamonds', colorClass: 'suit-red', hex: '#c41e3a' },
+      { value: 3, symbol: '♥', name: 'Hearts', colorClass: 'suit-red', hex: '#c41e3a' }
+    ];
+
+    const COMBO_TYPES = {
+      INVALID: 'INVALID',
+      SINGLE: 'SINGLE',
+      PAIR: 'PAIR',
+      TRIPLE: 'TRIPLE',
+      SEQUENCE: 'SEQUENCE',
+      CONSEC_PAIRS: 'CONSEC_PAIRS',
+      FOUR_OF_A_KIND: 'FOUR_OF_A_KIND'
+    };
+
+    const PLAYERS = [
+      { id: 0, name: 'You', isHuman: true, skin: '#f1c9a5', hair: '#1f2937', outfit: '#10b981', accent: '#f6e095' },
+      { id: 1, name: 'Minh', isHuman: false, skin: '#ecc098', hair: '#0f172a', outfit: '#0284c7', accent: '#bae6fd' },
+      { id: 2, name: 'Linh', isHuman: false, skin: '#f6d5b8', hair: '#3b1d2e', outfit: '#e11d48', accent: '#fecdd3' },
+      { id: 3, name: 'Tuấn', isHuman: false, skin: '#e6b88e', hair: '#27272a', outfit: '#4f46e5', accent: '#c7d2fe' }
+    ];
+
+    // --- 1. BESPOKE INLINE SVG ASSET FACTORIES ---
+    function createSuitPipSVG(suitIndex, size = 16, fill = null) {
+      const color = fill || SUITS[suitIndex].hex;
+      const paths = [
+        // Spade
+        `<path d="M12 2C12 2 4 9.5 4 14.5C4 17.5 6.3 19.5 8.8 19.5C10.1 19.5 11.1 18.8 11.5 17.9C11.3 19.6 10.6 21 9.5 22H14.5C13.4 21 12.7 19.6 12.5 17.9C12.9 18.8 13.9 19.5 15.2 19.5C17.7 19.5 20 17.5 20 14.5C20 9.5 12 2 12 2Z" fill="${color}"/>`,
+        // Club
+        `<path d="M12 3C9.6 3 7.8 4.8 7.8 7.1C7.8 8 8.1 8.8 8.5 9.5C6.2 9.4 4 11.2 4 13.7C4 16.1 5.9 18 8.3 18C9.8 18 11 17.2 11.6 16C11.4 18.2 10.7 20.5 9.4 22H14.6C13.3 20.5 12.6 18.2 12.4 16C13 17.2 14.2 18 15.7 18C18.1 18 20 16.1 20 13.7C20 11.2 17.8 9.4 15.5 9.5C15.9 8.8 16.2 8 16.2 7.1C16.2 4.8 14.4 3 12 3Z" fill="${color}"/>`,
+        // Diamond
+        `<path d="M12 2L20 12L12 22L4 12L12 2Z" fill="${color}"/>`,
+        // Heart
+        `<path d="M12 21.2L10.6 19.9C5.4 15.2 2 12.1 2 8.3C2 5.2 4.4 2.8 7.5 2.8C9.2 2.8 10.9 3.6 12 4.9C13.1 3.6 14.8 2.8 16.5 2.8C19.6 2.8 22 5.2 22 8.3C22 12.1 18.6 15.2 13.4 19.9L12 21.2Z" fill="${color}"/>`
+      ];
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${paths[suitIndex]}</svg>`;
+    }
+
+    function createRoyalCourtSVG(rank, suitIndex) {
+      const primary = suitIndex >= 2 ? '#b91c1c' : '#1e293b';
+      const secondary = suitIndex >= 2 ? '#7f1d1d' : '#0f172a';
+      const gold = '#d4a638';
+      const goldLight = '#f6e095';
+
+      // Shared symmetric double-ended court window frame
+      const halfFigure = (isKing, isQueen) => {
+        const crown = isKing
+          ? `<path d="M19 14 L22 7 L27 11 L32 6 L37 11 L42 7 L45 14 Z" fill="${gold}" stroke="${secondary}" stroke-width="1"/>
+             <circle cx="32" cy="5.5" r="1.5" fill="${goldLight}"/>`
+          : isQueen
+          ? `<path d="M21 14 L24 8 L28 12 L32 7 L36 12 L40 8 L43 14 Z" fill="${goldLight}" stroke="${secondary}" stroke-width="0.9"/>
+             <circle cx="32" cy="6.5" r="1.2" fill="#e11d48"/>`
+          : `<path d="M20 15 Q32 6 44 15 L42 17 H22 Z" fill="${primary}" stroke="${gold}" stroke-width="1"/>
+             <path d="M40 12 Q47 6 48 11" fill="none" stroke="${goldLight}" stroke-width="2" stroke-linecap="round"/>`;
+
+        const weapon = isKing
+          ? `<line x1="12" y1="8" x2="12" y2="39" stroke="${gold}" stroke-width="2"/><circle cx="12" cy="8" r="2.5" fill="${goldLight}"/>`
+          : isQueen
+          ? `<circle cx="13" cy="18" r="4" fill="#e11d48"/><circle cx="13" cy="18" r="1.8" fill="${goldLight}"/><line x1="13" y1="22" x2="13" y2="39" stroke="#15803d" stroke-width="1.6"/>`
+          : `<line x1="13" y1="9" x2="13" y2="39" stroke="#94a3b8" stroke-width="1.8"/><polygon points="13,5 16,13 10,13" fill="#cbd5e1"/>`;
+
+        return `
+          ${weapon}
+          <rect x="20" y="26" width="24" height="16" rx="4" fill="${primary}" stroke="${gold}" stroke-width="1.1"/>
+          <path d="M23 26 L32 36 L41 26" fill="${goldLight}" opacity="0.9"/>
+          <circle cx="32" cy="20" r="6.8" fill="#f3cfa8" stroke="${secondary}" stroke-width="0.9"/>
+          <circle cx="29.5" cy="19.5" r="0.85" fill="${secondary}"/>
+          <circle cx="34.5" cy="19.5" r="0.85" fill="${secondary}"/>
+          <path d="M29.8 23 Q32 24.4 34.2 23" fill="none" stroke="${secondary}" stroke-width="0.9"/>
+          ${crown}
+        `;
+      };
+
+      const isKing = rank === 10;
+      const isQueen = rank === 9;
+      return `
+        <svg viewBox="0 0 64 84" class="w-[62%] h-[68%] pointer-events-none" aria-hidden="true">
+          <rect x="2" y="2" width="60" height="80" rx="4" fill="#fffdf6" stroke="${gold}" stroke-width="1.4"/>
+          <rect x="4.5" y="4.5" width="55" height="75" rx="2.5" fill="none" stroke="${primary}" stroke-width="0.5" opacity="0.45"/>
+          <g>${halfFigure(isKing, isQueen)}</g>
+          <g transform="translate(64, 84) rotate(180)">${halfFigure(isKing, isQueen)}</g>
+          <line x1="6" y1="42" x2="58" y2="42" stroke="${gold}" stroke-width="0.9" stroke-dasharray="2 2"/>
+        </svg>
+      `;
+    }
+
+    function createAceCenterSVG(suitIndex) {
+      const color = SUITS[suitIndex].hex;
+      if (suitIndex === 0) {
+        // Grand Ornate Ace of Spades
+        return `
+          <svg viewBox="0 0 64 64" class="w-[54%] h-[54%] pointer-events-none" aria-hidden="true">
+            <circle cx="32" cy="32" r="27" fill="none" stroke="#c9a24b" stroke-width="1.4" stroke-dasharray="3 2"/>
+            <path d="M32 7 C32 7 12 24 12 36 C12 43 17.5 48 23.5 48 C26.8 48 29.2 46.2 30.2 44 C29.8 48.5 28 52 25 55 H39 C36 52 34.2 48.5 33.8 44 C34.8 46.2 37.2 48 40.5 48 C46.5 48 52 43 52 36 C52 24 32 7 32 7Z" fill="${color}" stroke="#c9a24b" stroke-width="1.5"/>
+            <path d="M32 16 C32 16 20 28 20 35.5 C20 39.5 22.8 42 25.8 42 C28.5 42 30.5 40 32 37 C33.5 40 35.5 42 38.2 42 C41.2 42 44 39.5 44 35.5 C44 28 32 16 32 16Z" fill="none" stroke="#f6e095" stroke-width="0.9" opacity="0.8"/>
+          </svg>
+        `;
+      }
+      return `
+        <div class="relative flex items-center justify-center w-[50%] h-[50%]">
+          <div class="absolute inset-0 rounded-full border border-amber-500/45"></div>
+          ${createSuitPipSVG(suitIndex, 34, color)}
+        </div>
+      `;
+    }
+
+    function createCardBackSVG(className = 'w-full h-full') {
+      return `
+        <svg viewBox="0 0 80 114" class="${className}" aria-hidden="true">
+          <rect x="0" y="0" width="80" height="114" rx="8" fill="#fcfbf7"/>
+          <rect x="5" y="5" width="70" height="104" rx="5" fill="#0f2f46"/>
+          <rect x="8.5" y="8.5" width="63" height="97" rx="3.5" fill="none" stroke="#d4a638" stroke-width="1.2"/>
+          <rect x="12" y="12" width="56" height="90" rx="2" fill="none" stroke="#f6e095" stroke-width="0.5" opacity="0.65"/>
+          <g stroke="#d4a638" stroke-width="0.8" fill="none" opacity="0.7">
+            <path d="M40 20 L60 57 L40 94 L20 57 Z"/>
+            <path d="M40 30 L52 57 L40 84 L28 57 Z"/>
+            <circle cx="40" cy="57" r="9" fill="#164b36" stroke="#f6e095" stroke-width="1.1"/>
+            <path d="M40 49 L44 57 L40 65 L36 57 Z" fill="#f6e095"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function createAvatarSVG(player, status = 'neutral') {
+      const bg = status === 'frozen' ? '#bae6fd' : status === 'win' ? '#fef08a' : '#1e293b';
+      const rim = status === 'frozen' ? '#38bdf8' : status === 'win' ? '#f59e0b' : '#c9a24b';
+      const mouth = status === 'win'
+        ? `<path d="M26 37 Q32 42 38 37" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/>`
+        : status === 'shock'
+        ? `<circle cx="32" cy="38" r="2.8" fill="#7c2d12"/>`
+        : `<path d="M27 38 Q32 40.5 37 38" fill="none" stroke="#7c2d12" stroke-width="1.7" stroke-linecap="round"/>`;
+      return `
+        <svg viewBox="0 0 64 64" class="w-full h-full">
+          <circle cx="32" cy="32" r="30" fill="${bg}" stroke="${rim}" stroke-width="3"/>
+          <path d="M12 58 C14 44 22 41 32 41 C42 41 50 44 52 58 Z" fill="${player.outfit}"/>
+          <circle cx="32" cy="29" r="13.5" fill="${player.skin}"/>
+          <path d="M18 28 C18 16 25 13 32 13 C39 13 46 16 46 28 C42 22 36 20 32 20 C28 20 22 22 18 28Z" fill="${player.hair}"/>
+          <circle cx="27" cy="29" r="1.8" fill="#111827"/>
+          <circle cx="37" cy="29" r="1.8" fill="#111827"/>
+          ${mouth}
+          ${status === 'frozen' ? `<path d="M8 8 L56 56 M56 8 L8 56" stroke="#e0f2fe" stroke-width="1.2" opacity="0.5"/>` : ''}
+        </svg>
+      `;
+    }
+
+    function createChipSVG(size = 18) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 28 28" aria-hidden="true">
+          <circle cx="14" cy="14" r="13" fill="#d4a638" stroke="#785112" stroke-width="1.5"/>
+          <circle cx="14" cy="14" r="10.2" fill="none" stroke="#fff2c2" stroke-width="2" stroke-dasharray="3.5 3.5"/>
+          <circle cx="14" cy="14" r="7.5" fill="#b4831e" stroke="#f6e095" stroke-width="0.9"/>
+          <path d="M14 9 L15.5 12.5 L19 13 L16.3 15.2 L17.2 18.7 L14 16.8 L10.8 18.7 L11.7 15.2 L9 13 L12.5 12.5 Z" fill="#fef3c7"/>
+        </svg>
+      `;
+    }
+
+    function createTrophySVG() {
+      return `
+        <svg viewBox="0 0 64 64" class="w-16 h-16 drop-shadow-lg" aria-hidden="true">
+          <path d="M18 14 H46 V26 C46 34 40 40 32 40 C24 40 18 34 18 26 Z" fill="#e8c66d" stroke="#785112" stroke-width="2"/>
+          <path d="M18 18 H11 C11 26 14 31 19 32" fill="none" stroke="#d4a638" stroke-width="3" stroke-linecap="round"/>
+          <path d="M46 18 H53 C53 26 50 31 45 32" fill="none" stroke="#d4a638" stroke-width="3" stroke-linecap="round"/>
+          <rect x="28" y="40" width="8" height="10" fill="#c9a24b"/>
+          <rect x="20" y="50" width="24" height="6" rx="2" fill="#785112" stroke="#f6e095" stroke-width="1"/>
+          <circle cx="32" cy="25" r="5" fill="#fff2c2" opacity="0.85"/>
+        </svg>
+      `;
+    }
+
+    function renderCardSVGInner(card) {
+      const isCourt = card.rank >= 8 && card.rank <= 10;
+      const isAce = card.rank === 11;
+      const isTwo = card.rank === 12;
+      const isFirstLead3S = card.id === '0-0' && state.mustIncludeThreeSpades;
+
+      let centerArt = '';
+      if (isCourt) {
+        centerArt = createRoyalCourtSVG(card.rank, card.suit);
+      } else if (isAce) {
+        centerArt = createAceCenterSVG(card.suit);
+      } else if (isTwo) {
+        centerArt = `
+          <div class="relative flex flex-col items-center justify-center">
+            <div class="absolute -top-3.5 text-[8px] font-black tracking-widest uppercase text-amber-700/80">HEO</div>
+            ${createSuitPipSVG(card.suit, 30)}
+          </div>
+        `;
+      } else {
+        centerArt = createSuitPipSVG(card.suit, 28);
+      }
+
+      return `
+        <div class="absolute top-1 left-1.5 flex flex-col items-center leading-none z-10">
+          <span class="font-black text-base sm:text-lg lg:text-xl tracking-tighter">${card.rankLabel}</span>
+          <span class="mt-0.5">${createSuitPipSVG(card.suit, 13)}</span>
+        </div>
+        ${isFirstLead3S ? `<div class="absolute top-1 right-1 z-10 text-[10px] font-black px-1 rounded bg-amber-400 text-slate-950 shadow">★</div>` : ''}
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+          ${centerArt}
+        </div>
+        <div class="absolute bottom-1 right-1.5 flex flex-col items-center leading-none rotate-180 z-10">
+          <span class="font-black text-xs sm:text-sm tracking-tighter">${card.rankLabel}</span>
+          <span>${createSuitPipSVG(card.suit, 11)}</span>
+        </div>
+      `;
+    }
+
+    // --- 2. UPGRADED PROCEDURAL WEB AUDIO FOLEY ---
+    class AudioFoley {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      ensure() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      }
+
+      noiseBurst(dur = 0.05, filterFreq = 1800, gainVal = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.ensure();
+          if (!this.ctx) return;
+          const sr = this.ctx.sampleRate;
+          const buf = this.ctx.createBuffer(1, Math.floor(sr * dur), sr);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = filterFreq;
+          filter.Q.value = 1.4;
+          const gain = this.ctx.createGain();
+          const t0 = this.ctx.currentTime + delay;
+          gain.gain.setValueAtTime(gainVal, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start(t0);
+        } catch (e) {}
+      }
+
+      tone(freq, type = 'triangle', dur = 0.1, gainVal = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.ensure();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          const t0 = this.ctx.currentTime + delay;
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(gainVal, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur);
+        } catch (e) {}
+      }
+
+      shuffle() {
+        for (let i = 0; i < 8; i++) this.noiseBurst(0.04, 1500 + i * 160, 0.055, i * 0.045);
+      }
+
+      deal(idx) {
+        this.noiseBurst(0.035, 2200 + (idx % 5) * 140, 0.05, idx * 0.028);
+      }
+
+      select() {
+        this.tone(580, 'triangle', 0.045, 0.055);
+      }
+
+      playCombo(combo) {
+        if (!combo) return;
+        if (combo.type === COMBO_TYPES.SINGLE) {
+          this.noiseBurst(0.055, 1100, 0.11);
+          this.tone(240, 'triangle', 0.08, 0.11);
+        } else if (combo.type === COMBO_TYPES.PAIR) {
+          this.noiseBurst(0.055, 1000, 0.12);
+          this.noiseBurst(0.055, 1300, 0.11, 0.045);
+          this.tone(280, 'triangle', 0.09, 0.11, 0.01);
+        } else if (combo.type === COMBO_TYPES.SEQUENCE) {
+          combo.cards.forEach((_, i) => this.noiseBurst(0.04, 1700 + i * 150, 0.09, i * 0.045));
+        } else {
+          this.noiseBurst(0.09, 650, 0.18);
+          this.tone(135, 'triangle', 0.16, 0.18);
+        }
+      }
+
+      chop() {
+        this.noiseBurst(0.18, 2800, 0.14);
+        this.tone(130, 'sawtooth', 0.28, 0.16, 0.02);
+        this.tone(260, 'triangle', 0.35, 0.14, 0.06);
+        this.tone(520, 'sine', 0.4, 0.1, 0.1);
+      }
+
+      chipClink(count = 5) {
+        for (let i = 0; i < count; i++) {
+          this.tone(2200 + Math.random() * 700, 'sine', 0.07, 0.045, i * 0.055);
+        }
+      }
+
+      pass() {
+        this.tone(190, 'sine', 0.09, 0.055);
+      }
+
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.tone(n, 'triangle', 0.28, 0.1, i * 0.09));
+      }
+    }
+
+    const sound = new AudioFoley();
+
+    // --- 3. LIGHTWEIGHT AMBIENT / SPARK / CONFETTI CANVAS FX ---
+    class ParticleFX {
+      constructor() {
+        this.canvas = document.getElementById('fx-canvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.particles = [];
+        this.motes = [];
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        this.initMotes();
+        this.loop();
+      }
+
+      resize() {
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      }
+
+      initMotes() {
+        this.motes = Array.from({ length: 16 }).map(() => ({
+          x: Math.random() * this.canvas.width,
+          y: Math.random() * this.canvas.height,
+          r: 1 + Math.random() * 1.6,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: -0.08 - Math.random() * 0.12,
+          a: 0.12 + Math.random() * 0.2
+        }));
+      }
+
+      burstSparks(cx, cy, count = 24) {
+        const colors = ['#f6e095', '#e8c66d', '#ffffff', '#f87171'];
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2.2 + Math.random() * 4.5;
+          this.particles.push({
+            type: 'spark',
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 2.5 + Math.random() * 2.5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1,
+            decay: 0.026 + Math.random() * 0.02
+          });
+        }
+      }
+
+      launchConfetti(count = 85) {
+        const colors = ['#34d399', '#e8c66d', '#38bdf8', '#f87171', '#ffffff'];
+        for (let i = 0; i < count; i++) {
+          this.particles.push({
+            type: 'confetti',
+            x: Math.random() * this.canvas.width,
+            y: -15 - Math.random() * 140,
+            vx: (Math.random() - 0.5) * 2.6,
+            vy: 2.2 + Math.random() * 3.4,
+            size: 5 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.12,
+            life: 1,
+            decay: 0.0028
+          });
+        }
+      }
+
+      loop() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // Ambient overhead lamp dust motes
+        ctx.fillStyle = '#f6e095';
+        for (const m of this.motes) {
+          m.x += m.vx;
+          m.y += m.vy;
+          if (m.y < 0) m.y = this.canvas.height;
+          if (m.x < 0) m.x = this.canvas.width;
+          if (m.x > this.canvas.width) m.x = 0;
+          ctx.globalAlpha = m.a;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Dynamic sparks & confetti
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= p.decay;
+          if (p.life <= 0 || p.y > this.canvas.height + 24) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          if (p.type === 'confetti') {
+            p.rot += p.vRot;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          } else {
+            p.vx *= 0.96;
+            p.vy *= 0.96;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(() => this.loop());
+      }
+    }
+
+    const fx = new ParticleFX();
+
+    // --- 4. GAME STATE & ODOMETER SCORE ROLL ---
+    const state = {
+      round: 1,
+      streak: 0,
+      speedMultiplier: 1,
+      scores: [STARTING_POINTS, STARTING_POINTS, STARTING_POINTS, STARTING_POINTS],
+      displayedScores: [STARTING_POINTS, STARTING_POINTS, STARTING_POINTS, STARTING_POINTS],
+      roundChatNet: [0, 0, 0, 0],
+      activeChopPot: 0,
+      hands: [[], [], [], []],
+      selectedIds: new Set(),
+      hintedIds: new Set(),
+      hintIndex: 0,
+      isDragging: false,
+      dragSelectMode: true,
+      sortMode: 'RANK',
+      currentTurn: 0,
+      mustIncludeThreeSpades: true,
+      lastWinner: null,
+      tableCombo: null,
+      lastPlayedBy: null,
+      passedPlayers: [false, false, false, false],
+      avatarStates: ['neutral', 'neutral', 'neutral', 'neutral'],
+      roundOver: false,
+      dealing: false,
+      aiTimer: null
+    };
+
+    function animateScoreOdometer(playerId, targetVal) {
+      const startVal = state.displayedScores[playerId];
+      if (startVal === targetVal) return;
+      const startTime = performance.now();
+      const dur = 480;
+      const step = now => {
+        const t = Math.min(1, (now - startTime) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const val = Math.round(startVal + (targetVal - startVal) * eased);
+        state.displayedScores[playerId] = val;
+        const hudEl = document.getElementById(`hud-score-${playerId}`);
+        const podEl = document.getElementById(`pod-pts-${playerId}`);
+        if (hudEl) hudEl.textContent = val.toLocaleString();
+        if (podEl) podEl.textContent = val.toLocaleString();
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function updateScoresUI() {
+      for (let p = 0; p < 4; p++) {
+        animateScoreOdometer(p, state.scores[p]);
+      }
+      const sb = document.getElementById('streak-badge');
+      if (state.streak > 0) {
+        sb.textContent = `🔥 ${state.streak} Win Streak`;
+        sb.classList.remove('hidden');
+      } else {
+        sb.classList.add('hidden');
+      }
+    }
+
+    // --- 5. CURVED FLYING CASINO CHIPS & FLIP HAND REFLOW ---
+    function animateFlyingChips(fromId, toId, chipCount = 5) {
+      const fromEl = document.getElementById(`pod-${fromId}`);
+      const toEl = document.getElementById(`pod-${toId}`);
+      const layer = document.getElementById('flying-layer');
+      if (!fromEl || !toEl || !layer) return;
+
+      const fr = fromEl.getBoundingClientRect();
+      const tr = toEl.getBoundingClientRect();
+      const x0 = fr.left + fr.width / 2;
+      const y0 = fr.top + fr.height / 2;
+      const x2 = tr.left + tr.width / 2;
+      const y2 = tr.top + tr.height / 2;
+      const cx = (x0 + x2) / 2;
+      const cy = Math.min(y0, y2) - 70;
+
+      sound.chipClink(chipCount);
+      for (let i = 0; i < chipCount; i++) {
+        const chip = document.createElement('div');
+        chip.innerHTML = createChipSVG(20);
+        chip.style.position = 'fixed';
+        chip.style.left = `${x0 - 10}px`;
+        chip.style.top = `${y0 - 10}px`;
+        chip.style.zIndex = '55';
+        layer.appendChild(chip);
+
+        const delay = i * 65;
+        const dur = Math.round(520 / state.speedMultiplier);
+        const startTime = performance.now() + delay;
+
+        const tick = now => {
+          if (now < startTime) {
+            requestAnimationFrame(tick);
+            return;
+          }
+          const t = Math.min(1, (now - startTime) / dur);
+          const inv = 1 - t;
+          const px = inv * inv * x0 + 2 * inv * t * cx + t * t * x2;
+          const py = inv * inv * y0 + 2 * inv * t * cy + t * t * y2;
+          chip.style.left = `${px - 10}px`;
+          chip.style.top = `${py - 10}px`;
+          chip.style.transform = `rotate(${t * 360}deg) scale(${0.85 + Math.sin(t * Math.PI) * 0.3})`;
+          chip.style.opacity = t > 0.85 ? String((1 - t) / 0.15) : '1';
+          if (t < 1) requestAnimationFrame(tick);
+          else chip.remove();
+        };
+        requestAnimationFrame(tick);
+      }
+    }
+
+    function captureCardRects(container) {
+      const map = new Map();
+      container.querySelectorAll('.hand-card').forEach(el => {
+        map.set(el.getAttribute('data-id'), el.getBoundingClientRect());
+      });
+      return map;
+    }
+
+    function applyFLIPReflow(container, oldRects) {
+      if (!oldRects || oldRects.size === 0) return;
+      container.querySelectorAll('.hand-card').forEach(el => {
+        const id = el.getAttribute('data-id');
+        const oldR = oldRects.get(id);
+        if (!oldR) return;
+        const newR = el.getBoundingClientRect();
+        const dx = oldR.left - newR.left;
+        const dy = oldR.top - newR.top;
+        if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+
+        el.style.transition = 'none';
+        el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+        el.getBoundingClientRect(); // force layout
+        el.style.transition = 'transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1)';
+        el.style.transform = '';
+      });
+    }
+
+    // --- 6. DECK, RULES & COMBINATION ENGINE ---
+    function createDeck() {
+      const deck = [];
+      for (let r = 0; r < RANKS.length; r++) {
+        for (let s = 0; s < SUITS.length; s++) {
+          deck.push({
+            id: `${r}-${s}`,
+            rank: r,
+            suit: s,
+            rankLabel: RANKS[r].label,
+            rankName: RANKS[r].name,
+            suitSymbol: SUITS[s].symbol,
+            colorClass: SUITS[s].colorClass,
+            power: r * 4 + s
+          });
+        }
+      }
+      return deck;
+    }
+
+    function shuffleDeck(deck) {
+      const copy = [...deck];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function sortCards(cards, mode = 'RANK') {
+      if (mode === 'SUIT') {
+        return [...cards].sort((a, b) => (a.suit !== b.suit ? a.suit - b.suit : a.rank - b.rank));
+      }
+      return [...cards].sort((a, b) => a.power - b.power);
+    }
+
+    function checkToiTrang(hand) {
+      const rankCounts = {};
+      for (const c of hand) rankCounts[c.rank] = (rankCounts[c.rank] || 0) + 1;
+      if (rankCounts[12] === 4) return { isInstantWin: true, reason: 'Four 2s (Tứ Quý Heo)' };
+      let hasDragon = true;
+      for (let r = 0; r <= 11; r++) if (!rankCounts[r]) { hasDragon = false; break; }
+      if (hasDragon) return { isInstantWin: true, reason: '3-to-Ace Dragon Straight (Sảnh Rồng)' };
+      let pairCount = 0;
+      for (const r in rankCounts) pairCount += Math.floor(rankCounts[r] / 2);
+      if (pairCount >= 6) return { isInstantWin: true, reason: '6 Pairs (Lục Phế Bôn)' };
+      const pairRanks = Object.keys(rankCounts).map(Number).filter(r => r < 12 && rankCounts[r] >= 2).sort((a, b) => a - b);
+      let maxConsec = 1, curConsec = 1;
+      for (let i = 1; i < pairRanks.length; i++) {
+        if (pairRanks[i] === pairRanks[i - 1] + 1) maxConsec = Math.max(maxConsec, ++curConsec);
+        else curConsec = 1;
+      }
+      if (maxConsec >= 5) return { isInstantWin: true, reason: '5 Consecutive Pairs (5 Đôi Thông)' };
+      return { isInstantWin: false };
+    }
+
+    function evaluateCombination(cards) {
+      if (!cards || cards.length === 0) return { type: COMBO_TYPES.INVALID, reason: 'Select cards to play' };
+      const sorted = sortCards(cards, 'RANK');
+      const len = sorted.length;
+      const topCard = sorted[len - 1];
+      const lowCard = sorted[0];
+
+      if (len === 1) return { type: COMBO_TYPES.SINGLE, cards: sorted, topCard, length: 1, label: `Single ${topCard.rankLabel}${topCard.suitSymbol}` };
+      const allSameRank = sorted.every(c => c.rank === sorted[0].rank);
+      if (len === 2 && allSameRank) return { type: COMBO_TYPES.PAIR, cards: sorted, topCard, length: 2, label: `Pair of ${topCard.rankName}s` };
+      if (len === 3 && allSameRank) return { type: COMBO_TYPES.TRIPLE, cards: sorted, topCard, length: 3, label: `Triple ${topCard.rankName}s` };
+      if (len === 4 && allSameRank) return { type: COMBO_TYPES.FOUR_OF_A_KIND, cards: sorted, topCard, length: 4, label: `Four of a Kind (${topCard.rankLabel}s)` };
+
+      if (len >= 3) {
+        if (sorted.some(c => c.rank === 12)) return { type: COMBO_TYPES.INVALID, reason: 'Straights cannot contain 2s' };
+        let isSequence = true;
+        for (let i = 1; i < len; i++) if (sorted[i].rank !== sorted[i - 1].rank + 1) { isSequence = false; break; }
+        if (isSequence) return { type: COMBO_TYPES.SEQUENCE, cards: sorted, topCard, length: len, label: `${len}-Card Straight (${lowCard.rankLabel}${lowCard.suitSymbol} – ${topCard.rankLabel}${topCard.suitSymbol})` };
+      }
+
+      if (len >= 6 && len % 2 === 0 && !sorted.some(c => c.rank === 12)) {
+        let isConsecPairs = true;
+        const numPairs = len / 2;
+        for (let p = 0; p < numPairs; p++) {
+          if (sorted[p * 2].rank !== sorted[p * 2 + 1].rank || (p > 0 && sorted[p * 2].rank !== sorted[(p - 1) * 2].rank + 1)) {
+            isConsecPairs = false; break;
+          }
+        }
+        if (isConsecPairs) return { type: COMBO_TYPES.CONSEC_PAIRS, cards: sorted, topCard, length: len, numPairs, label: `${numPairs} Consecutive Pairs` };
+      }
+      return { type: COMBO_TYPES.INVALID, reason: 'Invalid card combination' };
+    }
+
+    function canBeatCombination(challenger, target) {
+      if (!challenger || challenger.type === COMBO_TYPES.INVALID) return false;
+      if (!target) return true;
+      const isTargetSingleTwo = target.type === COMBO_TYPES.SINGLE && target.topCard.rank === 12;
+      const isTargetPairTwos = target.type === COMBO_TYPES.PAIR && target.topCard.rank === 12;
+
+      if (challenger.type === COMBO_TYPES.CONSEC_PAIRS && challenger.numPairs === 3) {
+        if (isTargetSingleTwo) return true;
+        if (target.type === COMBO_TYPES.CONSEC_PAIRS && target.numPairs === 3) return challenger.topCard.power > target.topCard.power;
+      }
+      if (challenger.type === COMBO_TYPES.FOUR_OF_A_KIND) {
+        if (isTargetSingleTwo || isTargetPairTwos) return true;
+        if (target.type === COMBO_TYPES.CONSEC_PAIRS && target.numPairs === 3) return true;
+        if (target.type === COMBO_TYPES.FOUR_OF_A_KIND) return challenger.topCard.power > target.topCard.power;
+      }
+      if (challenger.type === COMBO_TYPES.CONSEC_PAIRS && challenger.numPairs >= 4) {
+        if (isTargetSingleTwo || isTargetPairTwos) return true;
+        if (target.type === COMBO_TYPES.CONSEC_PAIRS && target.numPairs === 3) return true;
+        if (target.type === COMBO_TYPES.FOUR_OF_A_KIND) return true;
+        if (target.type === COMBO_TYPES.CONSEC_PAIRS && target.numPairs === challenger.numPairs) return challenger.topCard.power > target.topCard.power;
+        if (target.type === COMBO_TYPES.CONSEC_PAIRS && challenger.numPairs > target.numPairs) return true;
+      }
+      if (challenger.type !== target.type || challenger.length !== target.length) return false;
+      return challenger.topCard.power > target.topCard.power;
+    }
+
+    function isBombPlay(challenger, target) {
+      if (!target) return false;
+      const isBomb = challenger.type === COMBO_TYPES.FOUR_OF_A_KIND || challenger.type === COMBO_TYPES.CONSEC_PAIRS;
+      if (!isBomb) return false;
+      const targetIsTwo = target.topCard.rank === 12 && (target.type === COMBO_TYPES.SINGLE || target.type === COMBO_TYPES.PAIR);
+      const targetIsBomb = target.type === COMBO_TYPES.FOUR_OF_A_KIND || target.type === COMBO_TYPES.CONSEC_PAIRS;
+      return targetIsTwo || targetIsBomb;
+    }
+
+    function calculateChopTransfer(target) {
+      const targetIsBomb = target.type === COMBO_TYPES.FOUR_OF_A_KIND || target.type === COMBO_TYPES.CONSEC_PAIRS;
+      if (targetIsBomb) return { points: (state.activeChopPot > 0 ? state.activeChopPot : 80) + 100, isOverChop: true };
+      if (target.type === COMBO_TYPES.SINGLE && target.topCard.rank === 12) return { points: target.topCard.suit >= 2 ? 80 : 40, isOverChop: false };
+      if (target.type === COMBO_TYPES.PAIR && target.topCard.rank === 12) return { points: target.cards.some(c => c.suit >= 2) ? 160 : 120, isOverChop: false };
+      return { points: 80, isOverChop: false };
+    }
+
+    // --- 7. COMBINATION FINDER & SMART AI ---
+    function findAllValidPlays(hand, targetCombo = null, requireThreeSpades = false) {
+      const sorted = sortCards(hand, 'RANK');
+      const candidates = [];
+      const byRank = new Map();
+      for (const c of sorted) { if (!byRank.has(c.rank)) byRank.set(c.rank, []); byRank.get(c.rank).push(c); }
+      for (const c of sorted) candidates.push([c]);
+      for (const [, group] of byRank.entries()) {
+        if (group.length >= 2) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) candidates.push([group[i], group[j]]);
+        if (group.length >= 3) for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) for (let k = j + 1; k < group.length; k++) candidates.push([group[i], group[j], group[k]]);
+        if (group.length === 4) candidates.push([...group]);
+      }
+      const nonTwoRanks = [...byRank.keys()].filter(r => r < 12).sort((a, b) => a - b);
+      for (let startIdx = 0; startIdx < nonTwoRanks.length; startIdx++) {
+        let chain = [nonTwoRanks[startIdx]];
+        for (let nextIdx = startIdx + 1; nextIdx < nonTwoRanks.length; nextIdx++) {
+          if (nonTwoRanks[nextIdx] === chain[chain.length - 1] + 1) {
+            chain.push(nonTwoRanks[nextIdx]);
+            if (chain.length >= 3) {
+              candidates.push(chain.map(r => byRank.get(r)[0]));
+              const topGrp = byRank.get(chain[chain.length - 1]);
+              if (topGrp.length > 1) candidates.push(chain.map((r, i) => (i === chain.length - 1 ? topGrp[topGrp.length - 1] : byRank.get(r)[0])));
+            }
+          } else break;
+        }
+      }
+      const pairRanks = nonTwoRanks.filter(r => byRank.get(r).length >= 2);
+      for (let startIdx = 0; startIdx < pairRanks.length; startIdx++) {
+        let pChain = [pairRanks[startIdx]];
+        for (let nextIdx = startIdx + 1; nextIdx < pairRanks.length; nextIdx++) {
+          if (pairRanks[nextIdx] === pChain[pChain.length - 1] + 1) {
+            pChain.push(pairRanks[nextIdx]);
+            if (pChain.length >= 3) {
+              const consec = [];
+              for (const r of pChain) { const g = byRank.get(r); consec.push(g[g.length - 2], g[g.length - 1]); }
+              candidates.push(consec);
+            }
+          } else break;
+        }
+      }
+      const valid = [];
+      const seen = new Set();
+      for (const cards of candidates) {
+        if (requireThreeSpades && !cards.some(c => c.id === '0-0')) continue;
+        const combo = evaluateCombination(cards);
+        if (combo.type === COMBO_TYPES.INVALID || !canBeatCombination(combo, targetCombo)) continue;
+        const sig = combo.cards.map(c => c.id).join(',');
+        if (!seen.has(sig)) { seen.add(sig); valid.push(combo); }
+      }
+      return valid;
+    }
+
+    function chooseAIMove(playerId) {
+      const hand = state.hands[playerId];
+      const require3S = state.mustIncludeThreeSpades && state.tableCombo === null;
+      const fullCombo = evaluateCombination(hand);
+      if (fullCombo.type !== COMBO_TYPES.INVALID && (!require3S || hand.some(c => c.id === '0-0')) && canBeatCombination(fullCombo, state.tableCombo)) return fullCombo;
+      const validPlays = findAllValidPlays(hand, state.tableCombo, require3S);
+      if (validPlays.length === 0) return null;
+      const rankCounts = {};
+      for (const c of hand) rankCounts[c.rank] = (rankCounts[c.rank] || 0) + 1;
+      const scored = validPlays.map(combo => {
+        let score = combo.topCard.power;
+        if (!state.tableCombo) {
+          if (combo.type === COMBO_TYPES.SEQUENCE) score -= 22 + combo.length * 2.5;
+          else if (combo.type === COMBO_TYPES.TRIPLE) score -= 16;
+          else if (combo.type === COMBO_TYPES.PAIR) score -= 11;
+          else if (combo.type === COMBO_TYPES.FOUR_OF_A_KIND || combo.type === COMBO_TYPES.CONSEC_PAIRS) score += hand.length > 6 ? 45 : -18;
+        }
+        if (combo.type === COMBO_TYPES.SINGLE) {
+          const cnt = rankCounts[combo.topCard.rank];
+          if (cnt === 2) score += 14; if (cnt === 3) score += 24; if (cnt === 4) score += 42;
+          if (combo.topCard.rank === 12 && hand.length > 5) score += 20;
+        }
+        if (combo.type === COMBO_TYPES.PAIR) {
+          const cnt = rankCounts[combo.topCard.rank];
+          if (cnt === 3) score += 16; if (cnt === 4) score += 38;
+          if (combo.topCard.rank === 12 && hand.length > 5) score += 24;
+        }
+        if (state.tableCombo && isBombPlay(combo, state.tableCombo)) score -= 50;
+        return { combo, score };
+      });
+      scored.sort((a, b) => a.score - b.score);
+      return scored[0].combo;
+    }
+
+    // --- 8. CALLOUTS & SCORE DELTAS ---
+    function showTopCallout(text, isBomb = true) {
+      const pill = document.getElementById('center-callout-pill');
+      pill.textContent = text;
+      pill.className = isBomb
+        ? 'inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-gradient-to-r from-amber-500 via-amber-300 to-amber-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg border border-amber-100 callout-pill-anim'
+        : 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md callout-pill-anim';
+      pill.classList.remove('hidden');
+      void pill.offsetWidth;
+      setTimeout(() => pill.classList.add('hidden'), 2200);
+    }
+
+    function spawnScoreDeltaPill(playerId, delta) {
+      if (delta === 0) return;
+      const pod = document.getElementById(`pod-${playerId}`);
+      if (!pod) return;
+      const rect = pod.getBoundingClientRect();
+      const el = document.createElement('div');
+      const isGain = delta > 0;
+      el.className = `pts-delta-pill ${isGain ? 'bg-emerald-500 text-slate-950 border border-emerald-200' : 'bg-rose-600 text-white border border-rose-300'}`;
+      el.style.left = `${rect.left + rect.width / 2}px`;
+      el.style.top = `${playerId === 0 ? rect.top - 22 : rect.bottom + 4}px`;
+      el.textContent = `${isGain ? '+' : ''}${delta} PTS`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1950);
+    }
+
+    function nudgeInvalidFeedback(message) {
+      const pill = document.getElementById('selection-readout-pill');
+      const btnPlay = document.getElementById('btn-play');
+      pill.textContent = message;
+      pill.className = 'px-3.5 py-1 rounded-full bg-rose-950/85 border border-rose-400/60 text-xs sm:text-sm font-semibold text-rose-200 nudge-invalid';
+      btnPlay.classList.remove('nudge-invalid');
+      void btnPlay.offsetWidth;
+      btnPlay.classList.add('nudge-invalid');
+    }
+
+    // --- 9. RIFFLE DEAL, PLAY CHOREOGRAPHY & ROUND SETTLEMENT ---
+    function startNewRound(resetMatch = false) {
+      if (state.aiTimer) { clearTimeout(state.aiTimer); state.aiTimer = null; }
+      if (resetMatch) {
+        state.round = 1;
+        state.streak = 0;
+        state.scores = [STARTING_POINTS, STARTING_POINTS, STARTING_POINTS, STARTING_POINTS];
+        state.displayedScores = [STARTING_POINTS, STARTING_POINTS, STARTING_POINTS, STARTING_POINTS];
+        state.lastWinner = null;
+      }
+
+      const deck = shuffleDeck(createDeck());
+      state.hands = [
+        sortCards(deck.slice(0, 13), state.sortMode),
+        sortCards(deck.slice(13, 26), 'RANK'),
+        sortCards(deck.slice(26, 39), 'RANK'),
+        sortCards(deck.slice(39, 52), 'RANK')
+      ];
+      state.roundChatNet = [0, 0, 0, 0];
+      state.activeChopPot = 0;
+      state.selectedIds.clear();
+      state.hintedIds.clear();
+      state.hintIndex = 0;
+      state.tableCombo = null;
+      state.lastPlayedBy = null;
+      state.passedPlayers = [false, false, false, false];
+      state.avatarStates = ['neutral', 'neutral', 'neutral', 'neutral'];
+      state.roundOver = false;
+      state.dealing = true;
+
+      if (state.round === 1 || state.lastWinner === null) {
+        state.mustIncludeThreeSpades = true;
+        let starter = 0;
+        for (let p = 0; p < 4; p++) if (state.hands[p].some(c => c.id === '0-0')) { starter = p; break; }
+        state.currentTurn = starter;
+      } else {
+        state.mustIncludeThreeSpades = false;
+        state.currentTurn = state.lastWinner;
+      }
+
+      hideModal('round-modal');
+      updateScoresUI();
+      renderPods();
+      renderPlayerHand(true);
+
+      // Visual riffle shuffle stack in center
+      const stage = document.getElementById('trick-cards-stage');
+      document.getElementById('table-status-label').textContent = 'Shuffling deck...';
+      stage.innerHTML = `
+        <div class="relative w-16 h-24">
+          <div class="absolute inset-0 riffle-half-l">${createCardBackSVG()}</div>
+          <div class="absolute inset-0 riffle-half-r">${createCardBackSVG()}</div>
+        </div>
+      `;
+      sound.shuffle();
+
+      const dealStartDelay = Math.round(420 / state.speedMultiplier);
+      setTimeout(() => {
+        for (let i = 0; i < 13; i++) sound.deal(i);
+        state.dealing = false;
+
+        for (let offset = 0; offset < 4; offset++) {
+          const p = (state.currentTurn + offset) % 4;
+          const instant = checkToiTrang(state.hands[p]);
+          if (instant.isInstantWin) {
+            handleToiTrangVictory(p, instant.reason);
+            return;
+          }
+        }
+        renderAll(false);
+        scheduleAIIfNeeded();
+      }, dealStartDelay);
+    }
+
+    function executePlay(playerId, combo) {
+      if (state.roundOver || state.dealing) return;
+      const handContainer = document.getElementById('player-hand');
+      const oldRects = playerId === 0 ? captureCardRects(handContainer) : null;
+
+      const playedSet = new Set(combo.cards.map(c => c.id));
+      state.hands[playerId] = state.hands[playerId].filter(c => !playedSet.has(c.id));
+
+      if (playerId === 0) {
+        state.selectedIds.clear();
+        state.hintedIds.clear();
+        state.hintIndex = 0;
+      }
+
+      const isBomb = isBombPlay(combo, state.tableCombo);
+      const isHeavy = isBomb || combo.type === COMBO_TYPES.FOUR_OF_A_KIND || combo.type === COMBO_TYPES.TRIPLE || combo.topCard.rank === 12;
+
+      if (isBomb) {
+        const victimId = state.tableCombo.playerId;
+        const { points: chopPts, isOverChop } = calculateChopTransfer(state.tableCombo);
+        state.activeChopPot = chopPts;
+        state.scores[victimId] -= chopPts;
+        state.scores[playerId] += chopPts;
+        state.roundChatNet[victimId] -= chopPts;
+        state.roundChatNet[playerId] += chopPts;
+        state.avatarStates[playerId] = 'win';
+        state.avatarStates[victimId] = 'shock';
+
+        sound.chop();
+        updateScoresUI();
+        animateFlyingChips(victimId, playerId, 6);
+        spawnScoreDeltaPill(victimId, -chopPts);
+        spawnScoreDeltaPill(playerId, chopPts);
+        showTopCallout(`${isOverChop ? 'CHẶT CHỒNG!' : 'CHẶT!'} +${chopPts} PTS (${PLAYERS[playerId].name} → ${PLAYERS[victimId].name})`, true);
+
+        const stageRect = document.getElementById('trick-cards-stage').getBoundingClientRect();
+        fx.burstSparks(stageRect.left + stageRect.width / 2, stageRect.top + stageRect.height / 2, 28);
+      } else {
+        sound.playCombo(combo);
+      }
+
+      state.tableCombo = { ...combo, playerId, isBomb, isHeavy };
+      state.lastPlayedBy = playerId;
+      state.mustIncludeThreeSpades = false;
+
+      if (state.hands[playerId].length === 0) {
+        handleRoundVictory(playerId);
+        return;
+      }
+
+      advanceTurn(oldRects);
+    }
+
+    function executePass(playerId) {
+      if (state.roundOver || state.dealing || state.tableCombo === null) return;
+      sound.pass();
+      state.passedPlayers[playerId] = true;
+      if (playerId === 0) {
+        state.selectedIds.clear();
+        state.hintedIds.clear();
+      }
+      advanceTurn(null);
+    }
+
+    function advanceTurn(oldRects = null) {
+      const remaining = [0, 1, 2, 3].filter(p => !state.passedPlayers[p]);
+      if (remaining.length === 1 && remaining[0] === state.lastPlayedBy) {
+        const stage = document.getElementById('trick-cards-stage');
+        stage.classList.add('trick-clearing');
+        setTimeout(() => {
+          stage.classList.remove('trick-clearing');
+          state.currentTurn = state.lastPlayedBy;
+          state.tableCombo = null;
+          state.activeChopPot = 0;
+          state.passedPlayers = [false, false, false, false];
+          state.avatarStates = ['neutral', 'neutral', 'neutral', 'neutral'];
+          renderAll(false, oldRects);
+          scheduleAIIfNeeded();
+        }, Math.round(320 / state.speedMultiplier));
+        return;
+      }
+
+      let next = (state.currentTurn + 1) % 4;
+      while (state.passedPlayers[next]) next = (next + 1) % 4;
+      state.currentTurn = next;
+      renderAll(false, oldRects);
+      scheduleAIIfNeeded();
+    }
+
+    function scheduleAIIfNeeded() {
+      if (state.roundOver || state.dealing) return;
+      if (state.aiTimer) clearTimeout(state.aiTimer);
+      const p = state.currentTurn;
+      if (!PLAYERS[p].isHuman) {
+        const delay = Math.round((620 + Math.random() * 340) / state.speedMultiplier);
+        state.aiTimer = setTimeout(() => {
+          const move = chooseAIMove(p);
+          if (move) executePlay(p, move);
+          else executePass(p);
+        }, delay);
+      }
+    }
+
+    function evaluateThoiDeadwood(hand) {
+      let thoiPts = 0;
+      const notes = [];
+      for (const c of hand) {
+        if (c.rank === 12) {
+          const pen = c.suit >= 2 ? 60 : 30;
+          thoiPts += pen;
+          notes.push(`Thối 2${c.suitSymbol} (-${pen})`);
+        }
+      }
+      const rankCounts = {};
+      for (const c of hand) rankCounts[c.rank] = (rankCounts[c.rank] || 0) + 1;
+      for (let r = 0; r < 12; r++) if (rankCounts[r] === 4) { thoiPts += 80; notes.push(`Thối Four ${RANKS[r].label}s (-80)`); }
+      const pairRanks = Object.keys(rankCounts).map(Number).filter(r => r < 12 && rankCounts[r] >= 2).sort((a, b) => a - b);
+      let maxConsec = 1, curConsec = 1;
+      for (let i = 1; i < pairRanks.length; i++) {
+        if (pairRanks[i] === pairRanks[i - 1] + 1) maxConsec = Math.max(maxConsec, ++curConsec);
+        else curConsec = 1;
+      }
+      if (maxConsec >= 4) { thoiPts += 100; notes.push(`Thối ${maxConsec} Consec Pairs (-100)`); }
+      else if (maxConsec === 3) { thoiPts += 60; notes.push(`Thối 3 Consec Pairs (-60)`); }
+      return { thoiPts, notes };
+    }
+
+    function handleToiTrangVictory(winnerId, reason) {
+      state.roundOver = true;
+      state.lastWinner = winnerId;
+      state.streak = winnerId === 0 ? state.streak + 1 : 0;
+      sound.win();
+      showTopCallout(`TỚI TRẮNG! ${PLAYERS[winnerId].name} +450 PTS (${reason})`, false);
+      const rows = [];
+      let totalWon = 0;
+      for (let p = 0; p < 4; p++) {
+        if (p === winnerId) continue;
+        state.scores[p] -= 150;
+        state.scores[winnerId] += 150;
+        totalWon += 150;
+        animateFlyingChips(p, winnerId, 5);
+        spawnScoreDeltaPill(p, -150);
+        rows.push({ id: p, name: PLAYERS[p].name, cardsLeft: 13, basePen: 150, thoiPen: 0, chatNet: 0, roundNet: -150, notes: ['Tới Trắng Instant Sweep (-150)'], totalScore: state.scores[p], hand: state.hands[p] });
+      }
+      spawnScoreDeltaPill(winnerId, totalWon);
+      updateScoresUI();
+      const completedRound = state.round++;
+      setTimeout(() => openSettlementModal(winnerId, `${PLAYERS[winnerId].name} — Tới Trắng!`, `${reason} • +450 PTS swept`, totalWon, rows, completedRound), 1100);
+    }
+
+    function handleRoundVictory(winnerId) {
+      state.roundOver = true;
+      state.lastWinner = winnerId;
+      state.streak = winnerId === 0 ? state.streak + 1 : 0;
+      state.avatarStates[winnerId] = 'win';
+      sound.win();
+      renderAll(false);
+
+      let totalEndSweep = 0;
+      const rows = [];
+      for (let p = 0; p < 4; p++) {
+        if (p === winnerId) continue;
+        const hand = state.hands[p];
+        const count = hand.length;
+        const isCong = count === 13;
+        if (isCong) state.avatarStates[p] = 'frozen';
+        const basePen = count * 5 * (isCong ? 2 : 1);
+        const { thoiPts, notes } = evaluateThoiDeadwood(hand);
+        if (isCong) notes.unshift('Cóng 2× Penalty');
+        const totalPen = basePen + thoiPts;
+        state.scores[p] -= totalPen;
+        state.scores[winnerId] += totalPen;
+        totalEndSweep += totalPen;
+        animateFlyingChips(p, winnerId, Math.min(6, Math.max(2, Math.ceil(totalPen / 25))));
+        spawnScoreDeltaPill(p, -totalPen);
+        rows.push({ id: p, name: PLAYERS[p].name, cardsLeft: count, basePen, thoiPen: thoiPts, chatNet: state.roundChatNet[p], roundNet: -totalPen + state.roundChatNet[p], notes, totalScore: state.scores[p], hand });
+      }
+      spawnScoreDeltaPill(winnerId, totalEndSweep);
+      updateScoresUI();
+      const completedRound = state.round++;
+      setTimeout(() => openSettlementModal(winnerId, winnerId === 0 ? `You Won Round ${completedRound}!` : `${PLAYERS[winnerId].name} Won Round ${completedRound}!`, `Collected +${totalEndSweep} PTS end-of-round sweep`, totalEndSweep, rows, completedRound), 780);
+    }
+
+    function openSettlementModal(winnerId, title, subtitle, winnerEndPts, rows, completedRound) {
+      document.getElementById('modal-trophy-slot').innerHTML = createTrophySVG();
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-subtitle').textContent = subtitle;
+      const winnerNet = winnerEndPts + state.roundChatNet[winnerId];
+      const listEl = document.getElementById('modal-breakdown-list');
+
+      listEl.innerHTML = `
+        <div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-full overflow-hidden">${createAvatarSVG(PLAYERS[winnerId], 'win')}</div>
+            <div>
+              <div class="font-extrabold text-emerald-300 text-sm">${PLAYERS[winnerId].name} (Winner)</div>
+              <div class="text-[11px] text-slate-300">Sweep: +${winnerEndPts} • Chặt: ${state.roundChatNet[winnerId] >= 0 ? '+' : ''}${state.roundChatNet[winnerId]}</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="font-extrabold text-emerald-300 text-sm">${winnerNet >= 0 ? '+' : ''}${winnerNet} PTS</div>
+            <div class="text-[11px] font-bold text-white">Total: ${state.scores[winnerId].toLocaleString()}</div>
+          </div>
+        </div>
+        ${rows.map(r => `
+          <div class="p-3 rounded-2xl bg-white/5 border border-white/10">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-full overflow-hidden shrink-0">${createAvatarSVG(PLAYERS[r.id], r.cardsLeft === 13 ? 'frozen' : 'neutral')}</div>
+                <div>
+                  <div class="font-bold text-white">${r.name} <span class="font-normal text-slate-400">(${r.cardsLeft} left)</span></div>
+                  <div class="text-[11px] text-slate-300">Cards: -${r.basePen}${r.thoiPen ? ` • Thối: -${r.thoiPen}` : ''}${r.chatNet ? ` • Chặt: ${r.chatNet >= 0 ? '+' : ''}${r.chatNet}` : ''}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="font-extrabold ${r.roundNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${r.roundNet >= 0 ? '+' : ''}${r.roundNet} PTS</div>
+                <div class="text-[11px] font-semibold text-slate-300">Total: ${r.totalScore.toLocaleString()}</div>
+              </div>
+            </div>
+            ${r.notes.length ? `<div class="text-[10px] font-semibold text-amber-300 mt-1.5">${r.notes.join(' • ')}</div>` : ''}
+          </div>
+        `).join('')}
+      `;
+
+      const topScore = Math.max(...state.scores);
+      const isMatchFinished = topScore >= TARGET_POINTS || completedRound >= MAX_ROUNDS;
+      const champBanner = document.getElementById('champion-banner');
+      const nextBtn = document.getElementById('btn-modal-next');
+      if (isMatchFinished) {
+        const champId = state.scores.indexOf(topScore);
+        document.getElementById('champion-winner-text').textContent = `${PLAYERS[champId].name} — ${topScore.toLocaleString()} PTS`;
+        champBanner.classList.remove('hidden');
+        nextBtn.textContent = 'Play Again';
+        nextBtn.onclick = () => startNewRound(true);
+        fx.launchConfetti(100);
+      } else {
+        champBanner.classList.add('hidden');
+        nextBtn.textContent = `Next Round (${completedRound + 1}/${MAX_ROUNDS}) →`;
+        nextBtn.onclick = () => startNewRound(false);
+        if (winnerId === 0) fx.launchConfetti(80);
+      }
+      showModal('round-modal');
+    }
+
+    // --- 10. RENDERING ---
+    function getFlightVector(playerId) {
+      if (playerId === 0) return { x: '0px', y: '60px' };
+      if (playerId === 1) return { x: '-110px', y: '0px' };
+      if (playerId === 2) return { x: '0px', y: '-60px' };
+      return { x: '110px', y: '0px' };
+    }
+
+    function renderCardHTML(card, extraClasses = '', styleAttr = '') {
+      const highClass = card.rank === 12 ? 'is-two' : card.rank >= 8 ? 'is-high-card' : '';
+      return `<div class="playing-card ${card.colorClass} ${highClass} ${extraClasses}" data-id="${card.id}" style="${styleAttr}">${renderCardSVGInner(card)}</div>`;
+    }
+
+    function renderAll(isDealing = false, oldRects = null) {
+      renderPods();
+      renderTrickArea();
+      renderPlayerHand(isDealing, oldRects);
+      updateControlsAndStatus();
+    }
+
+    function renderPods() {
+      for (let p = 0; p < 4; p++) {
+        const pod = document.getElementById(`pod-${p}`);
+        const avatarEl = document.getElementById(`avatar-${p}`);
+        const passedEl = document.getElementById(`passed-${p}`);
+        const thinkEl = document.getElementById(`think-${p}`);
+        const countEl = document.getElementById(`count-badge-${p}`);
+        const miniEl = document.getElementById(`mini-backs-${p}`);
+
+        const count = state.hands[p].length;
+        if (avatarEl) avatarEl.innerHTML = createAvatarSVG(PLAYERS[p], state.avatarStates[p]);
+        if (countEl) {
+          countEl.textContent = `${count} card${count === 1 ? '' : 's'}`;
+          countEl.className = count === 1
+            ? 'text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-rose-600/80 text-white tabular-nums mt-1'
+            : count <= 3
+            ? 'text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-amber-500/30 text-amber-200 tabular-nums mt-1'
+            : 'text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-white/10 text-emerald-200 tabular-nums mt-1';
+        }
+        const isActive = !state.roundOver && state.currentTurn === p;
+        pod.classList.toggle('active-turn', isActive);
+        pod.classList.toggle('passed-state', state.passedPlayers[p]);
+        if (thinkEl) thinkEl.classList.toggle('hidden', !isActive || p === 0);
+        if (passedEl) passedEl.classList.toggle('hidden', !state.passedPlayers[p]);
+        if (miniEl && p !== 0) {
+          const shown = Math.min(count, 5);
+          miniEl.innerHTML = Array.from({ length: shown }).map(() => `<div class="w-[18px] h-[26px] rounded-[3px] overflow-hidden shadow">${createCardBackSVG()}</div>`).join('');
+        }
+      }
+    }
+
+    function renderTrickArea() {
+      const stage = document.getElementById('trick-cards-stage');
+      if (state.tableCombo) {
+        const vec = getFlightVector(state.tableCombo.playerId);
+        const len = state.tableCombo.cards.length;
+        const overlapClass = len > 6 ? '-ml-9 sm:-ml-10' : '-ml-6 sm:-ml-7';
+        const isSeq = state.tableCombo.type === COMBO_TYPES.SEQUENCE;
+
+        stage.innerHTML = `
+          ${state.tableCombo.isHeavy ? `<div class="felt-ripple"></div>` : ''}
+          ${state.tableCombo.cards.map((c, idx) => {
+            const norm = len > 1 ? (idx / (len - 1)) * 2 - 1 : 0;
+            const tiltDeg = (norm * 3).toFixed(2);
+            const stagger = isSeq ? `animation-delay: ${idx * 45}ms;` : '';
+            const style = `z-index: ${idx + 1}; --fly-x: ${vec.x}; --fly-y: ${vec.y}; --fan-deg: ${tiltDeg}deg; ${stagger}`;
+            return renderCardHTML(c, `trick-card ${idx > 0 ? overlapClass : ''}`, style);
+          }).join('')}
+          ${isSeq ? `<div class="sequence-ribbon"></div>` : ''}
+          ${state.tableCombo.isBomb ? `<svg class="pointer-events-none absolute inset-0 w-full h-full z-20" viewBox="0 0 260 120"><path class="chat-slash-path" d="M25 105 Q130 58 235 15" stroke="#f6e095" stroke-width="5" stroke-linecap="round" fill="none"/></svg>` : ''}
+        `;
+
+        if (state.tableCombo.isHeavy) {
+          stage.classList.remove('trick-slam-bounce');
+          void stage.offsetWidth;
+          stage.classList.add('trick-slam-bounce');
+        }
+      } else {
+        const prompt = state.mustIncludeThreeSpades ? 'Opening Lead — Must Include 3♠' : 'Free Lead — Play Any Valid Combo';
+        stage.innerHTML = `<div class="px-6 py-7 rounded-2xl border border-dashed border-amber-200/20 text-emerald-100/55 text-xs sm:text-sm font-medium">${prompt}</div>`;
+      }
+    }
+
+    function renderPlayerHand(isDealing = false, oldRects = null) {
+      const container = document.getElementById('player-hand');
+      const hand = state.hands[0];
+      if (hand.length === 0) { container.innerHTML = ''; return; }
+
+      const wrapperWidth = Math.min(window.innerWidth - 24, 960);
+      const cardWidth = window.innerWidth >= 1024 ? 98 : window.innerWidth >= 640 ? 88 : 76;
+      const minVisibleMargin = window.innerWidth >= 640 ? 44 : 32;
+      const maxDesiredVisible = window.innerWidth >= 640 ? 58 : 42;
+      let step = maxDesiredVisible;
+      if (hand.length > 1) {
+        const availableStep = Math.floor((wrapperWidth - cardWidth) / (hand.length - 1));
+        step = Math.max(24, Math.min(maxDesiredVisible, Math.max(minVisibleMargin, availableStep)));
+      }
+      const negativeMargin = step - cardWidth;
+
+      container.innerHTML = hand.map((card, idx) => {
+        const isSelected = state.selectedIds.has(card.id);
+        const isHinted = state.hintedIds.has(card.id);
+        const classes = ['hand-card', isSelected ? 'selected' : '', isHinted ? 'hinted' : ''].filter(Boolean).join(' ');
+        const marginStyle = idx > 0 ? `margin-left: ${negativeMargin}px;` : '';
+        return renderCardHTML(card, classes, `${marginStyle} z-index: ${idx + 1};`);
+      }).join('');
+
+      if (oldRects) applyFLIPReflow(container, oldRects);
+
+      container.querySelectorAll('.hand-card').forEach(el => {
+        el.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          const id = el.getAttribute('data-id');
+          state.isDragging = true;
+          state.dragSelectMode = !state.selectedIds.has(id);
+          toggleCardSelection(id, state.dragSelectMode);
+        });
+        el.addEventListener('pointerenter', () => {
+          if (!state.isDragging) return;
+          toggleCardSelection(el.getAttribute('data-id'), state.dragSelectMode);
+        });
+      });
+    }
+
+    window.addEventListener('pointerup', () => { state.isDragging = false; });
+
+    function toggleCardSelection(cardId, shouldSelect) {
+      if (state.roundOver || state.dealing) return;
+      state.hintedIds.clear();
+      if (state.selectedIds.has(cardId) === shouldSelect) return;
+      if (shouldSelect) state.selectedIds.add(cardId); else state.selectedIds.delete(cardId);
+      sound.select();
+      renderPlayerHand(false);
+      updateControlsAndStatus();
+    }
+
+    function updateControlsAndStatus() {
+      const btnPlay = document.getElementById('btn-play');
+      const btnPass = document.getElementById('btn-pass');
+      const btnHint = document.getElementById('btn-hint');
+      const btnClear = document.getElementById('btn-clear');
+      const readoutPill = document.getElementById('selection-readout-pill');
+      const statusLabel = document.getElementById('table-status-label');
+
+      document.getElementById('round-target-badge').textContent = `Round ${state.round}/${MAX_ROUNDS} • Goal: 1,500 PTS`;
+      document.getElementById('round-target-mobile').textContent = `Round ${state.round}/${MAX_ROUNDS} • Goal: 1,500 PTS`;
+
+      const isMyTurn = !state.roundOver && !state.dealing && state.currentTurn === 0;
+      const selectedCards = state.hands[0].filter(c => state.selectedIds.has(c.id));
+      const combo = evaluateCombination(selectedCards);
+
+      btnClear.disabled = selectedCards.length === 0;
+      btnPass.disabled = !isMyTurn || state.tableCombo === null;
+      btnHint.disabled = !isMyTurn;
+
+      let canPlayNow = false;
+      if (selectedCards.length === 0) {
+        readoutPill.textContent = isMyTurn ? (state.mustIncludeThreeSpades ? 'Your turn — Select cards including 3♠' : 'Your turn — Select cards to play') : `Waiting for ${PLAYERS[state.currentTurn].name}...`;
+        readoutPill.className = 'px-3.5 py-1 rounded-full bg-black/45 border border-white/15 text-xs sm:text-sm font-semibold text-slate-200';
+      } else if (combo.type === COMBO_TYPES.INVALID) {
+        readoutPill.textContent = `Selected (${selectedCards.length}) • ${combo.reason}`;
+        readoutPill.className = 'px-3.5 py-1 rounded-full bg-rose-950/80 border border-rose-400/50 text-xs sm:text-sm font-semibold text-rose-200';
+      } else if (state.mustIncludeThreeSpades && !selectedCards.some(c => c.id === '0-0')) {
+        readoutPill.textContent = `Selected: ${combo.label} • Must include 3♠`;
+        readoutPill.className = 'px-3.5 py-1 rounded-full bg-rose-950/80 border border-rose-400/50 text-xs sm:text-sm font-semibold text-rose-200';
+      } else if (!canBeatCombination(combo, state.tableCombo)) {
+        readoutPill.textContent = `Selected: ${combo.label} • Cannot beat ${state.tableCombo.label}`;
+        readoutPill.className = 'px-3.5 py-1 rounded-full bg-rose-950/80 border border-rose-400/50 text-xs sm:text-sm font-semibold text-rose-200';
+      } else {
+        canPlayNow = isMyTurn;
+        readoutPill.textContent = state.tableCombo ? `Beats Table: ${combo.label}` : `Ready to Lead: ${combo.label}`;
+        readoutPill.className = 'px-3.5 py-1 rounded-full bg-emerald-950/85 border border-emerald-400/60 text-xs sm:text-sm font-bold text-emerald-200';
+      }
+      btnPlay.disabled = !canPlayNow;
+
+      if (!state.dealing && !state.roundOver) {
+        if (state.tableCombo) {
+          const actorName = PLAYERS[state.tableCombo.playerId].name;
+          statusLabel.textContent = isMyTurn ? `${actorName} played: ${state.tableCombo.label} — Your Turn` : `${actorName} played: ${state.tableCombo.label} — ${PLAYERS[state.currentTurn].name} thinking...`;
+        } else {
+          statusLabel.textContent = isMyTurn ? (state.mustIncludeThreeSpades ? 'Your Turn — Opening Lead (Must Include 3♠)' : 'Your Turn — Free Lead') : `${PLAYERS[state.currentTurn].name}'s Turn to Lead...`;
+        }
+      }
+    }
+
+    function showModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+    function hideModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+
+    // --- 11. EVENT BINDINGS ---
+    document.getElementById('btn-play').addEventListener('click', () => {
+      if (state.roundOver || state.dealing || state.currentTurn !== 0) return;
+      const selectedCards = state.hands[0].filter(c => state.selectedIds.has(c.id));
+      const combo = evaluateCombination(selectedCards);
+      if (combo.type === COMBO_TYPES.INVALID) return nudgeInvalidFeedback(combo.reason);
+      if (state.mustIncludeThreeSpades && !selectedCards.some(c => c.id === '0-0')) return nudgeInvalidFeedback('Opening lead must include 3♠');
+      if (!canBeatCombination(combo, state.tableCombo)) return nudgeInvalidFeedback(`Cannot beat ${state.tableCombo.label}`);
+      executePlay(0, combo);
+    });
+
+    document.getElementById('btn-pass').addEventListener('click', () => { if (!state.roundOver && !state.dealing && state.currentTurn === 0 && state.tableCombo) executePass(0); });
+    document.getElementById('btn-clear').addEventListener('click', () => { state.selectedIds.clear(); state.hintedIds.clear(); sound.select(); renderPlayerHand(false); updateControlsAndStatus(); });
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      if (state.roundOver || state.dealing || state.currentTurn !== 0) return;
+      const validPlays = findAllValidPlays(state.hands[0], state.tableCombo, state.mustIncludeThreeSpades && !state.tableCombo);
+      if (validPlays.length === 0) { nudgeInvalidFeedback('No valid moves — click Pass'); sound.pass(); return; }
+      validPlays.sort((a, b) => a.topCard.power - b.topCard.power);
+      const chosen = validPlays[state.hintIndex++ % validPlays.length];
+      state.selectedIds.clear(); state.hintedIds.clear();
+      chosen.cards.forEach(c => { state.selectedIds.add(c.id); state.hintedIds.add(c.id); });
+      sound.select(); renderPlayerHand(false); updateControlsAndStatus();
+    });
+    document.getElementById('btn-sort').addEventListener('click', e => {
+      const container = document.getElementById('player-hand');
+      const oldRects = captureCardRects(container);
+      state.sortMode = state.sortMode === 'RANK' ? 'SUIT' : 'RANK';
+      e.currentTarget.textContent = `Sort: ${state.sortMode === 'RANK' ? 'Rank' : 'Suit'}`;
+      state.hands[0] = sortCards(state.hands[0], state.sortMode);
+      sound.select();
+      renderPlayerHand(false, oldRects);
+    });
+    document.getElementById('btn-speed').addEventListener('click', e => {
+      state.speedMultiplier = state.speedMultiplier === 1 ? 1.5 : state.speedMultiplier === 1.5 ? 2 : 1;
+      e.currentTarget.textContent = `${state.speedMultiplier}x`;
+      sound.select();
+    });
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      sound.enabled = !sound.enabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !sound.enabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', sound.enabled);
+    });
+    document.getElementById('btn-rules').addEventListener('click', () => showModal('rules-modal'));
+    document.getElementById('btn-close-rules').addEventListener('click', () => hideModal('rules-modal'));
+    document.getElementById('btn-new-game').addEventListener('click', () => startNewRound(true));
+    document.getElementById('btn-modal-reset').addEventListener('click', () => startNewRound(true));
+    document.getElementById('rules-modal').addEventListener('click', e => { if (e.target.id === 'rules-modal') hideModal('rules-modal'); });
+    window.addEventListener('resize', () => renderPlayerHand(false));
+
+    window.onload = () => {
+      document.querySelectorAll('.chip-icon-slot').forEach(el => { el.innerHTML = createChipSVG(14); });
+      startNewRound(true);
+    };
+  </script>
+</body>
+</html>
